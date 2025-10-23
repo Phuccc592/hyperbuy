@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyperBuy - Quản trị</title>
+    <link rel="stylesheet" href="css/style.css"> <style>
+        /* CSS cũ của admin.html giữ nguyên */
+        .admin-section {
+            background-color: var(--light-gray-background);
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+            display: none;
+        }
+        .admin-section.active {
+            display: block;
+        }
+        #admin-sub-nav {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            list-style: none; /* Bỏ dấu chấm */
+            padding: 0; /* Bỏ padding mặc định */
+        }
+        #admin-sub-nav li {
+            display: inline-block; /* Hiển thị các mục trên cùng một hàng */
+            margin: 0 5px; /* Thêm khoảng cách */
+        }
+        #admin-sub-nav .admin-nav-link.active {
+            background-color: var(--primary-color); /* Màu nền khi active */
+            color: white; /* Màu chữ khi active */
+            font-weight: bold;
+        }
+        .admin-subsection { /* Thêm style cho các mục con */
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+        }
+        .admin-subsection:first-of-type {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+         h3 { margin-top: 1.5em; margin-bottom: 0.8em; }
+         .table-responsive { overflow-x: auto; }
+         table { width: 100%; border-collapse: collapse; }
+         th, td { padding: 10px 12px; border: 1px solid #ddd; text-align: left; }
+         th { background-color: #f2f2f2; }
+         .action-buttons button { margin-right: 5px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+            <a href="index.html" class="logo">HyperBuy</a>
+            <nav>
+                <a href="#" id="admin-logout-btn" class="btn btn-sm btn-danger">Đăng Xuất</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" id="admin-main-content">
+        <h1>Bảng điều khiển Quản trị</h1>
+        <nav id="admin-sub-nav" class="admin-sub-navigation"> <ul>
+                <li><a href="#user-management" class="btn admin-nav-link" data-section-id="user-management">Quản lý User</a></li>
+                <li><a href="#category-management" class="btn admin-nav-link" data-section-id="category-management">Quản lý Danh mục</a></li>
+                <li><a href="#notification-management" class="btn admin-nav-link" data-section-id="notification-management">Gửi Thông báo</a></li>
+                <li><a href="#voucher-management" class="btn admin-nav-link" data-section-id="voucher-management">Quản lý Voucher</a></li>
+            </ul>
+        </nav>
+
+        <section class="admin-section" id="user-management">
+            <h2>Quản lý Người dùng</h2>
+
+            <div class="admin-subsection">
+                <h3>Yêu cầu trở thành Người bán (<span id="seller-request-count">0</span>)</h3>
+                <div class="table-responsive">
+                    <table id="seller-requests-table">
+                        <thead>
+                            <tr>
+                                <th>ID Yêu cầu</th>
+                                <th>Tên User</th>
+                                <th>Tên Cửa Hàng</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="4" style="text-align: center;">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="admin-subsection">
+                <h3>Danh sách Người dùng (<span id="all-user-count">0</span>)</h3>
+                <div class="table-responsive">
+                    <table id="all-users-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>TÊN</th>
+                                <th>EMAIL</th>
+                                <th>VAI TRÒ</th>
+                                <th>HÀNH ĐỘNG</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="5" style="text-align: center;">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="admin-subsection">
+                <h3>Người dùng bị Cấm (<span id="banned-user-count">0</span>)</h3>
+                 <div class="table-responsive">
+                    <table id="banned-users-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên</th>
+                                <th>Email</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="4" style="text-align: center;">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            </section>
+
+        <section class="admin-section" id="category-management">
+            <h2>Quản lý Danh mục</h2>
+            <button id="show-add-category-form" class="btn btn-primary" style="margin-bottom: 15px;">Thêm Danh mục Mới</button>
+            <div id="add-edit-category-form" style="display:none; margin-bottom: 20px; padding: 20px; border: 1px solid #eee; border-radius: 5px;">
+                <h3 id="category-form-title">Thêm Danh mục Mới</h3>
+                <input type="hidden" id="category-id">
+                <div class="form-group">
+                    <label for="category-name">Tên Danh mục:</label>
+                    <input type="text" id="category-name" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="category-description">Mô tả:</label>
+                    <textarea id="category-description" class="form-control"></textarea>
+                </div>
+                <button id="save-category-button" class="btn btn-success">Lưu</button>
+                <button type="button" id="cancel-category-button" class="btn btn-secondary">Hủy</button>
+                <p id="category-message" style="margin-top: 10px;"></p>
+            </div>
+             <div class="table-responsive">
+                <table id="categories-table">
+                    <thead><tr><th>ID</th><th>Tên</th><th>Mô tả</th><th>Hành động</th></tr></thead>
+                    <tbody><tr><td colspan="4" style="text-align: center;">Đang tải...</td></tr></tbody>
+                </table>
+             </div>
+        </section>
+
+        <section class="admin-section" id="notification-management">
+            <h2>Gửi Thông báo</h2>
+            <form id="adminSendNotificationForm">
+                 <div class="form-group">
+                    <label for="admin-user-id">User ID (Để trống nếu gửi cho tất cả):</label>
+                    <input type="text" id="admin-user-id" name="userId" placeholder="Nhập User ID hoặc để trống" class="form-control">
+                    <small>Lưu ý: Chức năng gửi cho tất cả cần được hỗ trợ bởi backend.</small>
+                </div>
+                <div class="form-group">
+                    <label for="admin-message">Nội dung Thông báo:</label>
+                    <textarea id="admin-message" name="message" required class="form-control"></textarea>
+                </div>
+                <button type="submit" class="btn btn-info">Gửi Thông báo</button>
+                <p id="send-notification-admin-success-message" class="success-message" style="display:none; margin-top: 10px;"></p>
+                <p id="send-notification-admin-error-message" class="error-message" style="display:none; margin-top: 10px;"></p>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; <span id="current-year">2025</span> HyperBuy.</p> </div>
+    </footer>
+<section class="admin-section" id="voucher-management">
+  <h2>🎟️ Quản lý Voucher</h2>
+
+  <!-- Tạo voucher -->
+  <div class="admin-subsection">
+    <h3>Tạo Voucher Mới</h3>
+    <form id="createVoucherForm">
+      <div class="form-row">
+        <div class="form-group form-group-half">
+          <label>Mã Voucher:</label>
+          <input name="code" placeholder="Nhập mã voucher" required />
+        </div>
+        <div class="form-group form-group-half">
+          <label>Giá trị giảm:</label>
+          <input name="discountValue" type="number" step="0.01" placeholder="VD: 10 hoặc 10000" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group form-group-half">
+          <label>Loại giảm:</label>
+          <select name="discountType">
+            <option value="PERCENT">Phần trăm (%)</option>
+            <option value="AMOUNT">Số tiền (₫)</option>
+          </select>
+        </div>
+        <div class="form-group form-group-half">
+          <label>Số lượng:</label>
+          <input name="quantity" type="number" min="1" value="1" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group form-group-half">
+          <label>Ngày bắt đầu:</label>
+          <input name="startDate" type="datetime-local" required />
+        </div>
+        <div class="form-group form-group-half">
+          <label>Ngày kết thúc:</label>
+          <input name="endDate" type="datetime-local" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Trạng thái:</label>
+        <select name="status">
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="INACTIVE">INACTIVE</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Tạo Voucher</button>
+    </form>
+    <p id="voucher-success-message" class="success-message"></p>
+    <p id="voucher-error-message" class="error-message"></p>
+  </div>
+
+  <hr />
+
+  <!-- Gửi voucher -->
+  <div class="admin-subsection">
+    <h3>Gửi Voucher Cho User / Seller</h3>
+    <form id="issueVoucherForm">
+      <div class="form-row">
+        <div class="form-group form-group-half">
+          <label>User ID / Seller ID:</label>
+          <input name="userId" placeholder="Nhập ID người nhận..." required />
+        </div>
+        <div class="form-group form-group-half">
+          <label>Mã Voucher:</label>
+          <input name="voucherCode" placeholder="Nhập mã voucher..." required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-success">Gửi Voucher</button>
+    </form>
+    <p id="issue-success-message" class="success-message"></p>
+    <p id="issue-error-message" class="error-message"></p>
+  </div>
+</section>
+    <script src="js/main.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
